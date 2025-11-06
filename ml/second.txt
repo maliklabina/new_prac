@@ -1,0 +1,141 @@
+import pandas as pd               # For handling data in DataFrames
+import numpy as np                # For numerical operations
+import matplotlib.pyplot as plt   # For plotting graphs
+import seaborn as sns             # For statistical data visualization
+from operator import mul          # To perform element-wise multiplication
+import math                       # Provides mathematical functions
+
+# Function to compute regression coefficients
+def compute_regcoef(x, y):
+    n       = len(x)                            # Number of data points
+    sumxy   = sum(list(map(mul, x, y)))        # Sum of element-wise products of x and y
+    num     = n * sumxy - sum(x) * sum(y)       # Numerator for slope calculation
+    sumxx   = sum(list(map(mul, x, x)))         # Sum of squares of x
+    denom   = n * sumxx - sum(x)**2             # Denominator for slope calculation
+    m       = num / denom                        # Slope of the regression line
+    c       = (sum(y) - m * sum(x)) / n         # Intercept of the regression line
+    return (c, m)                               # Return intercept and slope
+
+# Sample data points
+x = [1, 2, 3, 4, 5, 6, 7, 8, 9]  # X-values
+y = [1, 2, 3, 4, 5, 6, 7, 8, 9]  # Y-values
+
+# Compute regression coefficients
+b = compute_regcoef(x, y)         # Returns (intercept, slope)
+
+# Display regression coefficients
+print('intercept:', b[0])          # Intercept of regression line
+print('slope:', b[1])              # Slope of regression line
+
+# Plot data points and regression line
+plot_regline(x, y, b)              # Visualize the line and points
+
+# Sample data points
+x = [1, 2, 3, 4, 5, 6, 7, 8, 9]           # X-values
+y = [1, 2, 3, 7, 7, 8, 9, 9, 9]           # Y-values with some variation
+
+# Compute regression coefficients
+b = compute_regcoef(x, y)                  # Returns (intercept, slope)
+
+# Display regression coefficients
+print('intercept:', b[0])                  # Intercept of regression line
+print('slope:', b[1])                      # Slope of regression line
+
+# Plot data points and regression line
+plot_regline(x, y, b)                      # Visualize the line and points
+
+# Load dataset from CSV file
+df = pd.read_csv('weight-height.csv')    # Read CSV file into a DataFrame
+
+# Display the dataset
+print(df)                                # Print the DataFrame contents
+
+
+# Display column names of the DataFrame
+df.columns    # Returns the list of column names in the dataset
+
+
+# Check data types of each column in the DataFrame
+df.dtypes    # Returns the type of data (int, float, object, etc.) for each column
+
+
+# Select feature and target variables
+x = df.iloc[:, 1:2].values          # Select second column as X (features), keep as 2D array
+y = df.iloc[:, 2].values            # Select third column as Y (target)
+
+# Compute regression coefficients
+b = compute_regcoef(x, y)           # Returns (intercept, slope)
+
+# Check type of returned coefficients
+type(b)                              # Verify that b is a tuple
+
+# Display regression coefficients
+print('intercept:', b[0])            # Intercept of regression line
+print('slope:', b[1])                # Slope of regression line
+
+# Plot data points and regression line
+plot_regline(x, y, b)                # Visualize the regression line with scatter plot
+
+
+# Import function to split dataset into training and testing sets
+from sklearn.model_selection import train_test_split  
+
+# Split dataset into training and testing sets
+x_train, x_test, y_train, y_test = train_test_split(
+    x, y,               # Features and target
+    test_size=0.25,     # 25% of data used for testing
+    random_state=0      # Seed for reproducibility
+)
+# Import Linear Regression model from scikit-learn
+from sklearn.linear_model import LinearRegression  
+
+# Create a Linear Regression model
+regression = LinearRegression()           # Initialize the Linear Regression object
+
+# Train the model on the training data
+regression.fit(x_train, y_train)         # Fit the regression line to the training data
+
+
+# Get the slope (coefficient) of the trained regression line
+m = regression.coef_                                           # Coefficient(s) of the model
+print("Regression Coefficient / slope of regression line:", m)  # Display the slope
+
+
+# Get the intercept of the trained regression line
+c = regression.intercept_             # Intercept of the model
+print("Intercept:", c)                # Display the intercept
+
+# Predict target values for the test set using the trained model
+y_pred = regression.predict(x_test)   # Predicted Y values for X_test
+print(y_pred)                         # Display the predicted values
+
+# Create a DataFrame to compare actual vs predicted values
+dfl = pd.DataFrame({
+    'Actual value': y_test.flatten(),      # Flatten y_test array to 1D
+    'Predicted Value': y_pred.flatten()    # Flatten predicted values to 1D
+})
+
+# Display the comparison table
+dfl
+
+# Manually compute the predicted value for the first test sample
+x_test[0] * m + c    # Multiply first test feature by slope and add intercept
+
+
+# Plot actual vs predicted values
+plt.scatter(x_test, y_test, color='b', label='Actual')   # Scatter plot of actual test data
+plt.plot(x_test, y_pred, color='r', label='Predicted')   # Regression line (predicted values)
+plt.xlabel('X-variable')                                 # Label for X-axis
+plt.ylabel('Y-variable')                                 # Label for Y-axis
+plt.legend()                                             # Show legend
+plt.show()       
+
+
+
+# Import metrics module from scikit-learn for evaluating the model
+from sklearn import metrics  
+
+# Calculate and display model evaluation metrics
+print('Mean Absolute Error:', metrics.mean_absolute_error(y_test, y_pred))   # Average absolute difference between actual and predicted
+print('Mean Squared Error:', metrics.mean_squared_error(y_test, y_pred))     # Average squared difference between actual and predicted
+print('Root Mean Squared Error:', np.sqrt(metrics.mean_squared_error(y_test, y_pred))) 
